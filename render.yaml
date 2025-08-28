@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: arya-pubsub
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: bash start.sh
+    plan: starter
+    region: oregon
+    branch: master
+    healthCheckPath: /health
+    envVars:
+      - key: ARYA_ENV
+        value: production
+      - key: ARYA_HOST
+        value: 0.0.0.0
+      - key: ARYA_PORT
+        value: 10000
+      - key: ARYA_RELOAD
+        value: false
+      - key: LOG_LEVEL
+        value: INFO
+      - key: ARYA_STRUCTURED_LOGGING
+        value: true
+      - key: ARYA_ENABLE_CORS
+        value: true
+      - key: ARYA_CORS_ORIGINS
+        value: "*"
+      - key: ARYA_MAX_TOPICS
+        value: 1000
+      - key: ARYA_WS_QUEUE_SIZE
+        value: 100
+      - key: ARYA_WS_HEARTBEAT_INTERVAL
+        value: 30
+      - key: ARYA_MAX_CONNECTIONS
+        value: 500
+      - key: ARYA_MESSAGE_BATCHING
+        value: true
+      - key: ARYA_BATCH_SIZE
+        value: 10
+      - key: ARYA_MAX_MESSAGE_SIZE
+        value: 1048576
+      - key: PYTHONPATH
+        value: /opt/render/project/src
