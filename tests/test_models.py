@@ -7,7 +7,7 @@ from datetime import datetime
 from uuid import UUID
 from pydantic import ValidationError
 
-from models import (
+from arya.core.models import (
     Message, SubscribeRequest, UnsubscribeRequest, PublishRequest, PingRequest,
     AckResponse, EventResponse, ErrorResponse, PongResponse, InfoResponse,
     TopicCreateRequest, TopicInfo, HealthResponse, StatsResponse
@@ -41,12 +41,12 @@ class TestMessage:
     def test_message_json_serialization(self):
         """Test message JSON serialization."""
         message = Message(payload={"test": "data"})
-        json_data = message.json()
+        json_data = message.model_dump_json()
         
         assert "id" in json_data
         assert "payload" in json_data
         assert "timestamp" in json_data
-        assert '"test": "data"' in json_data
+        assert '"test":"data"' in json_data
 
 
 class TestWebSocketRequests:

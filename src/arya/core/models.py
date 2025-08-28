@@ -1,6 +1,7 @@
 """
 Data models for the Arya pub-sub system.
 Defines Pydantic models for messages, WebSocket requests/responses, and HTTP API models.
+Enhanced with better validation and error handling.
 """
 
 from datetime import datetime
@@ -81,7 +82,7 @@ class WebSocketResponse(BaseModel):
         json_encoders = {
             datetime: lambda v: v.isoformat()
         }
-        allow_population_by_field_name = True
+        populate_by_name = True
 
 
 class AckResponse(WebSocketResponse):

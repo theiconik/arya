@@ -34,6 +34,26 @@ A high-performance, WebSocket-based pub-sub system with REST API built using Fas
 - **Topic**: Manages message history with configurable retention (default: 100 messages)
 - **Message Queue**: Bounded queues (100 messages) for backpressure handling
 
+### Project Structure
+
+```
+arya/
+├── src/arya/                    # Main application code
+│   ├── api/                     # REST API endpoints
+│   ├── core/                    # Core business logic
+│   │   ├── models.py           # Pydantic data models
+│   │   └── pubsub.py           # PubSub manager
+│   ├── websocket/              # WebSocket handlers
+│   ├── config/                 # Configuration management
+│   ├── exceptions/             # Custom exceptions
+│   └── utils/                  # Utility functions
+├── tests/                      # Test suite
+├── simple_test.py              # Contract compliance test
+├── test_client.py              # Interactive demo client
+├── docker-compose.yml          # Docker setup
+└── requirements.txt            # Dependencies
+```
+
 ## 🚦 Quick Start
 
 ### Using Docker (Recommended)
@@ -54,10 +74,10 @@ docker-compose up --build
 pip install -r requirements.txt
 
 # Run the server
-python main.py
+PYTHONPATH=src python src/main.py
 
-# Or with uvicorn directly
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+# Or with uvicorn directly (development with auto-reload)
+PYTHONPATH=src uvicorn arya.api.main:create_app --factory --host 0.0.0.0 --port 8000 --reload
 ```
 
 The server will start on `http://localhost:8000`
@@ -232,16 +252,22 @@ All WebSocket messages use JSON format with the following structure:
 ### Run Tests
 
 ```bash
-# Run all tests
-pytest
+# Create and activate virtual environment (if not already done)
+python3 -m venv venv
+source venv/bin/activate
 
-# Run with coverage
-pytest --cov=. --cov-report=html
+# Install dependencies
+pip install -r requirements.txt
+
+# Run all tests
+PYTHONPATH=src python -m pytest tests/ -v
+
+# Run with coverage (if pytest-cov is installed)
+PYTHONPATH=src python -m pytest tests/ --cov=src --cov-report=html
 
 # Run specific test categories
-pytest -m unit          # Unit tests only
-pytest -m integration   # Integration tests only
-pytest -m "not slow"    # Skip slow tests
+PYTHONPATH=src python -m pytest tests/test_models.py tests/test_pubsub.py -v  # Unit tests
+PYTHONPATH=src python -m pytest tests/test_api.py tests/test_websocket.py -v  # Integration tests
 ```
 
 ### Test Categories
@@ -249,6 +275,32 @@ pytest -m "not slow"    # Skip slow tests
 - **Unit Tests**: `test_models.py`, `test_pubsub.py`
 - **Integration Tests**: `test_api.py`, `test_websocket.py`
 - **Coverage Target**: 90%+
+
+### Manual Testing
+
+#### Basic Contract Compliance Test
+
+```bash
+# Start the service first (in one terminal):
+source venv/bin/activate
+PYTHONPATH=src python src/main.py
+
+# Then run the test (in another terminal):
+source venv/bin/activate
+python simple_test.py
+```
+
+#### Interactive WebSocket Demo
+
+```bash
+# Start the service first (in one terminal):
+source venv/bin/activate
+PYTHONPATH=src python src/main.py
+
+# Then run the test client (in another terminal):
+source venv/bin/activate
+python test_client.py
+```
 
 ## 🔧 Configuration
 

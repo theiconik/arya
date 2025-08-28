@@ -8,9 +8,11 @@ import pytest
 from fastapi.testclient import TestClient
 from fastapi import WebSocket
 
-from main import app
-from websocket_handler import WebSocketManager
-from models import Message
+from arya.api.main import create_app
+from arya.websocket.handler import WebSocketManager
+from arya.core.models import Message
+
+app = create_app()
 
 
 class TestWebSocketConnection:

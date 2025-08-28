@@ -5,7 +5,9 @@ Integration tests for REST API endpoints.
 import pytest
 from fastapi.testclient import TestClient
 
-from main import app
+from arya.api.main import create_app
+
+app = create_app()
 
 
 class TestTopicEndpoints:

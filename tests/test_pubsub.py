@@ -6,8 +6,8 @@ import asyncio
 import pytest
 from unittest.mock import AsyncMock
 
-from pubsub import PubSubManager, Topic
-from models import Message
+from arya.core.pubsub import PubSubManager, Topic
+from arya.core.models import Message
 
 
 class TestTopic:
@@ -85,10 +85,12 @@ class TestPubSubManager:
     """Test PubSubManager functionality."""
     
     @pytest.fixture
-    async def manager(self):
+    def manager(self):
         """Fresh PubSubManager for each test."""
         return PubSubManager()
     
+    @pytest.mark.asyncio
+    @pytest.mark.asyncio
     async def test_create_topic_success(self, manager):
         """Test successful topic creation."""
         result = await manager.create_topic("orders")
@@ -96,6 +98,8 @@ class TestPubSubManager:
         assert result is True
         assert await manager.topic_exists("orders")
     
+    @pytest.mark.asyncio
+    @pytest.mark.asyncio
     async def test_create_topic_duplicate(self, manager):
         """Test creating duplicate topic."""
         await manager.create_topic("orders")
@@ -103,6 +107,8 @@ class TestPubSubManager:
         
         assert result is False
     
+    @pytest.mark.asyncio
+    @pytest.mark.asyncio
     async def test_delete_topic_success(self, manager):
         """Test successful topic deletion."""
         await manager.create_topic("orders")
@@ -111,12 +117,15 @@ class TestPubSubManager:
         assert result is True
         assert not await manager.topic_exists("orders")
     
+    @pytest.mark.asyncio
+    @pytest.mark.asyncio
     async def test_delete_topic_not_found(self, manager):
         """Test deleting non-existent topic."""
         result = await manager.delete_topic("nonexistent")
         
         assert result is False
     
+    @pytest.mark.asyncio
     async def test_subscribe_success(self, manager):
         """Test successful subscription."""
         await manager.create_topic("orders")
@@ -131,6 +140,7 @@ class TestPubSubManager:
         assert len(subscribers) == 1
         assert subscribers[0] == mock_ws
     
+    @pytest.mark.asyncio
     async def test_subscribe_with_history(self, manager):
         """Test subscription with message history replay."""
         await manager.create_topic("orders")
@@ -147,6 +157,7 @@ class TestPubSubManager:
         assert recent_messages[0].payload == {"id": 2}
         assert recent_messages[1].payload == {"id": 3}
     
+    @pytest.mark.asyncio
     async def test_subscribe_topic_not_found(self, manager):
         """Test subscription to non-existent topic."""
         mock_ws = AsyncMock()
@@ -154,6 +165,7 @@ class TestPubSubManager:
         with pytest.raises(ValueError, match="Topic 'nonexistent' not found"):
             await manager.subscribe("nonexistent", "client-1", mock_ws)
     
+    @pytest.mark.asyncio
     async def test_unsubscribe_success(self, manager):
         """Test successful unsubscription."""
         await manager.create_topic("orders")
@@ -171,6 +183,7 @@ class TestPubSubManager:
         subscribers = await manager.get_topic_subscribers("orders")
         assert len(subscribers) == 0
     
+    @pytest.mark.asyncio
     async def test_unsubscribe_not_subscribed(self, manager):
         """Test unsubscribing when not subscribed."""
         await manager.create_topic("orders")
@@ -179,6 +192,7 @@ class TestPubSubManager:
         
         assert result is False
     
+    @pytest.mark.asyncio
     async def test_unsubscribe_client_from_all(self, manager):
         """Test unsubscribing client from all topics."""
         # Create topics and subscribe
@@ -200,6 +214,7 @@ class TestPubSubManager:
         assert len(orders_subs) == 0
         assert len(notif_subs) == 0
     
+    @pytest.mark.asyncio
     async def test_publish_success(self, manager):
         """Test successful message publishing."""
         await manager.create_topic("orders")
@@ -211,11 +226,13 @@ class TestPubSubManager:
         assert message.id is not None
         assert message.timestamp is not None
     
+    @pytest.mark.asyncio
     async def test_publish_topic_not_found(self, manager):
         """Test publishing to non-existent topic."""
         with pytest.raises(ValueError, match="Topic 'nonexistent' not found"):
             await manager.publish("nonexistent", {"test": "data"})
     
+    @pytest.mark.asyncio
     async def test_get_topics(self, manager):
         """Test getting topic information."""
         # Create topics with different states
@@ -249,6 +266,7 @@ class TestPubSubManager:
         assert notif_topic.subscribers == 1
         assert notif_topic.messages == 1
     
+    @pytest.mark.asyncio
     async def test_get_stats(self, manager):
         """Test getting system statistics."""
         # Setup test data
@@ -274,6 +292,7 @@ class TestPubSubManager:
         assert stats["topics"]["notifications"]["messages"] == 0
         assert stats["topics"]["notifications"]["subscribers"] == 0
     
+    @pytest.mark.asyncio
     async def test_concurrent_operations(self, manager):
         """Test thread safety with concurrent operations."""
         await manager.create_topic("orders")
@@ -304,6 +323,7 @@ class TestPubSubManager:
         assert stats["topics"]["orders"]["subscribers"] == 10
         assert stats["topics"]["orders"]["messages"] == 5
     
+    @pytest.mark.asyncio
     async def test_subscriber_cleanup_on_topic_delete(self, manager):
         """Test that subscribers are cleaned up when topic is deleted."""
         await manager.create_topic("orders")

@@ -8,9 +8,11 @@ from unittest.mock import AsyncMock, MagicMock
 from fastapi.testclient import TestClient
 from fastapi import WebSocket
 
-from main import app
-from pubsub import PubSubManager
-from models import Message
+from arya.api.main import create_app
+
+app = create_app()
+from arya.core.pubsub import PubSubManager
+from arya.core.models import Message
 
 
 @pytest.fixture
